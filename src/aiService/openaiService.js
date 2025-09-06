@@ -1,30 +1,45 @@
 import axios from "axios";
 
-const API_KEY = process.env.REACT_APP_OPENAI_API_KEY;
+const HF_API_KEY = process.env.REACT_APP_HF_API_KEY;
 
-export async function getSummary(text) {
+export async function summarizeText(text) {
   try {
     const response = await axios.post(
-      "https://api.openai.com/v1/chat/completions",
-      {
-        model: "gpt-3.5-turbo",
-        messages: [
-          { role: "system", content: "You are a helpful assistant that summarizes text." },
-          { role: "user", content: `Summarize this text in 3-4 sentences:\n\n${text}` }
-        ],
-        max_tokens: 150,
-      },
+      "https://api-inference.huggingface.co/models/facebook/bart-large-cnn",
+      { inputs: text },
       {
         headers: {
+          Authorization: `Bearer ${HF_API_KEY}`,
           "Content-Type": "application/json",
-          Authorization: `Bearer ${API_KEY}`,
         },
       }
     );
 
-    return response.data.choices[0].message.content;
-  } catch (error) {
-    console.error("Error fetching summary:", error);
-    return "Error: Could not generate summary.";
+    return response.data[0]?.summary_text || "No summary generated.";
+  } catch (err) {
+    console.error("HF API error:", err.response?.data || err.message);
+    return "⚠️ Error fetching from Hugging Face.";
+  }
+}
+
+
+export async function chatWithHF(message) {
+  try {
+    const response = await axios.post(
+      "https://api-inference.huggingface.co/models/microsoft/DialoGPT-small", 
+      { inputs: message },
+      {
+        headers: {
+          Authorization: `Bearer ${HF_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+
+    // Hugging Face often returns an array of objects
+    return response.data[0]?.generated_text || "⚠️ No response from AI";
+  } catch (err) {
+    console.error("HF Chat API error:", err.response?.data || err.message);
+    return "⚠️ Error fetching from Hugging Face Chat.";
   }
 }

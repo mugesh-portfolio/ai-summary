@@ -1,39 +1,30 @@
-// src/components/Summarizer.js
 import React, { useState } from "react";
-import { getSummary } from "../aiService/openaiService";
+import { summarizeText } from "../aiService/openaiService";
 
 
-function Summarizer() {
+export default function Summarizer() {
   const [input, setInput] = useState("");
   const [summary, setSummary] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const handleSummarize = async () => {
-    setLoading(true);
-    const result = await getSummary(input);
+    const result = await summarizeText(input);
     setSummary(result);
-    setLoading(false);
   };
 
   return (
-    <div style={{ padding: "20px", maxWidth: "600px", margin: "auto" }}>
-      <h2>📝 AI Text Summarizer</h2>
+    <div style={{ padding: "20px" }}>
+      <h2>📝 AI Summarizer (Hugging Face)</h2>
       <textarea
-        rows="8"
+        rows="6"
         cols="60"
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder="Paste your text here..."
-        style={{ width: "100%", marginBottom: "10px" }}
+        placeholder="Paste text here..."
       />
       <br />
-      <button onClick={handleSummarize} disabled={loading || !input}>
-        {loading ? "Summarizing..." : "Summarize"}
-      </button>
+      <button onClick={handleSummarize}>Summarize</button>
       <h3>✨ Summary:</h3>
       <p>{summary}</p>
     </div>
   );
 }
-
-export default Summarizer;

@@ -1,12 +1,14 @@
 
 import './App.css';
+import Chatbot from './components/chatBox';
 import Summarizer from './components/summarizer';
 
 
 function App() {
   return (
     <div>
-      <Summarizer />
+      {/* <Summarizer /> */}
+      <Chatbot/>
     </div>
   );
 }
